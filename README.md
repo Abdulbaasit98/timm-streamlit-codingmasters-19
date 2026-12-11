@@ -23,7 +23,9 @@ Nazariy tushuntirishlar (transfer learning, timm, Streamlit, Faster R-CNN / YOLO
 | `map_metric.py` | mAP class: IoU, TP/FP, 101 nuqtali AP, mAP@0.5 va mAP@[.5:.95] |
 | `tests/test_map_vs_pycocotools.py` | mAP class'ni rasmiy pycocotools bilan solishtirish |
 | `weights/` | Streamlit uchun o'qitilgan og'irliklar (fp16) va meta ma'lumot |
-| `19_topshiriq.ipynb` | Colab notebook, har qadam o'zbekcha izohlangan |
+| `19_1_classification_segmentation.ipynb` | 1-vazifa: Colab'da train (GPU) |
+| `19_2_streamlit_demo.ipynb` | 2-vazifa: ilova kodi, deploy qadamlari |
+| `19_3_object_detection_map.ipynb` | 3-vazifa: paperlar konspekti, mAP class, pycocotools bilan tekshiruv |
 
 ## Qisqa qo'llanma
 
