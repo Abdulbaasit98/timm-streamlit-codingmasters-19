@@ -57,4 +57,31 @@ print(m.compute())                         # {'mAP@[.5:.95]': ..., 'mAP@0.50': .
 Tekshiruv: `python tests/test_map_vs_pycocotools.py`. 5 ta tasodifiy to'plamda natija pycocotools bilan bir xil (farq < 1e-6).
 
 ## Natijalar
-Hali o'lchanmagan. Colab'da train qilingandan keyin shu yerga qo'shiladi.
+
+Test to'plamida (train paytida ko'rilmagan), eng yaxshi validation checkpoint'i bilan. Colab GPU.
+
+| Vazifa | Model | Epochs (best) | Test natija | Test to'plami |
+|---|---|---:|---|---:|
+| Classification (8 class) | timm `efficientnet_b0`, 224×224 | 8 (3) | **accuracy 0.862**, macro F1 0.869 | 65 rasm |
+| Segmentation (suv / fon) | UNet + `tu-efficientnet_b0`, 256×256 | 11 (6) | **mIoU 0.866**, suv IoU 0.852, PA 0.929 | 29 rasm |
+
+Class'lar: Brown Spot, False smut, Healthy, Material Leaf Blight, Rice Blast, Stem rot, Tungro, sheath_blight.
+
+⚠️ Ikkala datasetda ham test to'plami kichik (65 va 29 rasm). Masalan, classification'da bitta rasm accuracy'ni ~1.5 punktga
+o'zgartiradi, shuning uchun natijalarni taxminiy deb qabul qilish kerak.
+
+### Classification
+![](assets/cls_curves.png)
+![](assets/cls_confusion.png)
+
+- Pretrained model juda tez o'rgandi: 3-epochda val accuracy eng yuqori (0.929) bo'ldi, keyin EarlyStopping 8-epochda to'xtatdi.
+- 3-epochdan keyin train accuracy ~0.98 gacha o'sdi, val esa ~0.88 atrofida qoldi: kichik datasetda overfitting boshlangan.
+- Eng ko'p xato: False smut (11 tadan 7 tasi to'g'ri) - 2 tasi sheath_blight deb topilgan. Healthy va Tungro test rasmlari to'liq to'g'ri.
+
+### Segmentation
+![](assets/seg_curves.png)
+![](assets/seg_inference.png)
+
+- Train va val egri chiziqlari yaqin: sezilarli overfitting yo'q. Eng yaxshi val mIoU 6-epochda, EarlyStopping 11-epochda.
+- Bashoratlar suv chegarasini umuman to'g'ri topadi, lekin mayda detallarni (ingichka yo'llar, daraxtlar orasidagi suv) silliqlab yuboradi.
+- Eng qiyin holat - osmon va uzoqdagi suv bir xil rangda bo'lgan rasm (namunada IoU 0.579).

@@ -1,0 +1,28 @@
+{
+  "encoder": "tu-efficientnet_b0",
+  "img_size": 256,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "classes": [
+    "background",
+    "flood"
+  ],
+  "test_miou": 0.8661524937800451,
+  "test_pa": 0.9291429190800108,
+  "test_iou_per_class": [
+    0.8803707549859954,
+    0.851934232574095
+  ],
+  "n_test": 29,
+  "best_val_miou": 0.8502406182719744,
+  "best_epoch": 6,
+  "epochs_run": 11
+}
