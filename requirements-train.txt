@@ -1,0 +1,7 @@
+timm
+segmentation-models-pytorch
+albumentations
+matplotlib
+tqdm
+kaggle
+pycocotools

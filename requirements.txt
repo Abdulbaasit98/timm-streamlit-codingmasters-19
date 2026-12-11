@@ -1,0 +1,9 @@
+# Streamlit Cloud uchun (faqat CPU). Colab'da train uchun: requirements-train.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+timm
+segmentation-models-pytorch
+streamlit
+numpy
+pillow

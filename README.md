@@ -1,0 +1,58 @@
+# timm pretrained modellar + Streamlit demo: guruch bargi kasalligi va suv toshqini
+
+CodingMasters-6 (TeachAI-UZ), 19-topshiriq.
+
+**Streamlit demo:** _(deploy qilingandan keyin havola shu yerga qo'yiladi)_
+
+| Vazifa | Dataset (Kaggle) | Model |
+|---|---|---|
+| Image classification | `rice_leaf_disease` | timm `efficientnet_b0` (ImageNet pretrained → fine-tune) |
+| Semantic segmentation | `flood` | UNet + timm `efficientnet_b0` encoder (`tu-efficientnet_b0`) |
+| Object detection metrikasi | - | `MeanAveragePrecision` class (noldan yozilgan, pycocotools bilan tekshirilgan) |
+
+Nazariy tushuntirishlar (transfer learning, timm, Streamlit, Faster R-CNN / YOLO / SSD, mAP misol bilan): **[QOLLANMA.md](QOLLANMA.md)**
+
+## Fayllar
+| Fayl | Vazifasi |
+|---|---|
+| `dataset_yuklab_olish.py` | Kaggle'dan datasetlarni yuklash |
+| `common.py` | dataset papkasini aniqlash, split, grafiklar, fp16 saqlash |
+| `cls_train.py` | classification: timm model, train/val/test, EarlyStopping |
+| `seg_train.py` | segmentation: UNet + timm encoder, CE + Dice loss |
+| `app.py` | Streamlit demo (2 ta tab) |
+| `map_metric.py` | mAP class: IoU, TP/FP, 101 nuqtali AP, mAP@0.5 va mAP@[.5:.95] |
+| `tests/test_map_vs_pycocotools.py` | mAP class'ni rasmiy pycocotools bilan solishtirish |
+| `weights/` | Streamlit uchun o'qitilgan og'irliklar (fp16) va meta ma'lumot |
+| `19_topshiriq.ipynb` | Colab notebook, har qadam o'zbekcha izohlangan |
+
+## Qisqa qo'llanma
+
+### 1. Train (Google Colab, GPU)
+```bash
+git clone https://github.com/Abdulbaasit98/timm-streamlit-codingmasters-19.git && cd timm-streamlit-codingmasters-19
+pip install -r requirements-train.txt
+# Kaggle kaliti: ~/.kaggle/kaggle.json (repo'ga qo'shilmaydi)
+python dataset_yuklab_olish.py
+python cls_train.py --data datasetlar/rice_leaf_disease --model efficientnet_b0 --epochs 15
+python seg_train.py --data datasetlar/flood --encoder tu-efficientnet_b0 --epochs 25
+```
+Boshqa timm modelini sinash: `--model convnext_tiny` yoki `--encoder tu-resnet34`.
+Natijalar: `outputs/` (grafiklar, metrikalar), `weights/` (demo uchun og'irliklar).
+
+### 2. Streamlit demo'ni lokal ishga tushirish
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+### 3. mAP class
+```python
+from map_metric import MeanAveragePrecision
+m = MeanAveragePrecision()                 # IoU 0.50:0.95
+m.update(pred_boxes, pred_scores, pred_labels, gt_boxes, gt_labels)   # har rasm uchun, box = [x1,y1,x2,y2]
+print(m.compute())                         # {'mAP@[.5:.95]': ..., 'mAP@0.50': ..., 'mAP@0.75': ..., 'AP_per_class@0.50': {...}}
+```
+Tekshiruv: `python tests/test_map_vs_pycocotools.py`. 5 ta tasodifiy to'plamda natija pycocotools bilan bir xil (farq < 1e-6).
+
+## Natijalar
+Hali o'lchanmagan. Colab'da train qilingandan keyin shu yerga qo'shiladi.
