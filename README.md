@@ -6,6 +6,8 @@ CodingMasters-6 (TeachAI-UZ), 19-topshiriq.
 
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://rice-flood-timm-cm19.streamlit.app)
 
+Demo ochilishi bilan test to'plamidan olingan namuna rasmlar (`samples/`) bashorati bilan ko'rsatiladi: classification'da har class'dan 1 ta (haqiqiy javob bilan), segmentation'da 3 ta. O'z rasmingizni ham yuklab sinash mumkin.
+
 | Vazifa | Dataset (Kaggle) | Model |
 |---|---|---|
 | Image classification | `rice_leaf_disease` | timm `efficientnet_b0` (ImageNet pretrained → fine-tune) |
