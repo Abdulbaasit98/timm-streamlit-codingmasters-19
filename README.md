@@ -2,7 +2,9 @@
 
 CodingMasters-6 (TeachAI-UZ), 19-topshiriq.
 
-**Streamlit demo:** _(deploy qilingandan keyin havola shu yerga qo'yiladi)_
+**Streamlit demo:** [https://rice-flood-timm-cm19.streamlit.app](https://rice-flood-timm-cm19.streamlit.app)
+
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://rice-flood-timm-cm19.streamlit.app)
 
 | Vazifa | Dataset (Kaggle) | Model |
 |---|---|---|
