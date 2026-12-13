@@ -4,7 +4,7 @@ CodingMasters-6 (TeachAI-UZ), 19-topshiriq.
 
 **Streamlit demo:** [https://rice-flood-timm-cm19.streamlit.app](https://rice-flood-timm-cm19.streamlit.app)
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://rice-flood-timm-cm19.streamlit.app)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://rice-flood-timm-cm19.streamlit.app) [![mAP test](https://github.com/Abdulbaasit98/timm-streamlit-codingmasters-19/actions/workflows/test.yml/badge.svg)](https://github.com/Abdulbaasit98/timm-streamlit-codingmasters-19/actions/workflows/test.yml)
 
 Demo ochilishi bilan test to'plamidan olingan namuna rasmlar (`samples/`) bashorati bilan ko'rsatiladi: classification'da har class'dan 1 ta (haqiqiy javob bilan), segmentation'da 3 ta. O'z rasmingizni ham yuklab sinash mumkin.
 
@@ -58,7 +58,7 @@ m = MeanAveragePrecision()                 # IoU 0.50:0.95
 m.update(pred_boxes, pred_scores, pred_labels, gt_boxes, gt_labels)   # har rasm uchun, box = [x1,y1,x2,y2]
 print(m.compute())                         # {'mAP@[.5:.95]': ..., 'mAP@0.50': ..., 'mAP@0.75': ..., 'AP_per_class@0.50': {...}}
 ```
-Tekshiruv: `python tests/test_map_vs_pycocotools.py`. 5 ta tasodifiy to'plamda natija pycocotools bilan bir xil (farq < 1e-6).
+Tekshiruv: `python tests/test_map_vs_pycocotools.py` (GitHub Actions har push'da avtomatik ishga tushiradi). 5 ta tasodifiy to'plamda natija pycocotools bilan bir xil (farq < 1e-6).
 
 ## Natijalar
 
