@@ -25,6 +25,7 @@ def seed_everything(seed=42):
 
 
 def list_images(root):
+    """root ichidagi barcha rasm fayllarini (IMG_EXT bo'yicha, kichik-katta harfga qaramay) rekursiv topib, tartiblangan ro'yxat qaytaradi."""
     return sorted(p for p in Path(root).rglob("*") if p.suffix.lower() in IMG_EXT)
 
 
@@ -93,6 +94,12 @@ def find_segmentation_pairs(root):
 
 # ------------------------------------------------------------------ grafiklar
 def plot_curves(hist, keys, path, title):
+    """Train va validation egri chiziqlarini yonma-yon chizib, PNG qilib saqlaydi.
+
+    hist: {"tr_loss": [...], "val_loss": [...], "tr_acc": [...], ...} ko'rinishidagi tarix.
+    keys: [(kalit, nom), ...], masalan [("loss", "Loss"), ("acc", "Accuracy")] - har biri alohida grafik.
+    path: saqlanadigan fayl yo'li, title: umumiy sarlavha.
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -120,6 +127,8 @@ def save_fp16(model, path):
 
 
 def load_fp16(model, path, device="cpu"):
+    """save_fp16 bilan saqlangan og'irliklarni yuklaydi: float16 tensorlar float32 ga qaytariladi.
+    Model obyektining o'zini qaytaradi (zanjir qilib ishlatish uchun)."""
     sd = torch.load(path, map_location=device)
     model.load_state_dict({k: (v.float() if v.is_floating_point() else v) for k, v in sd.items()})
     return model
