@@ -40,7 +40,7 @@ class MeanAveragePrecision:
         m = MeanAveragePrecision()
         for har bir rasm:
             m.update(pred_boxes, pred_scores, pred_labels, gt_boxes, gt_labels)
-        print(m.compute())   # {'mAP@0.5': ..., 'mAP@[.5:.95]': ..., 'AP_per_class@0.5': {...}}
+        print(m.compute())   # {'mAP@[.5:.95]': ..., 'mAP@0.50': ..., 'mAP@0.75': ..., 'AP_per_class@0.50': {...}}
     """
 
     def __init__(self, iou_thresholds=None, max_dets=100):
@@ -51,6 +51,11 @@ class MeanAveragePrecision:
         self.n_img = 0
 
     def update(self, pred_boxes, pred_scores, pred_labels, gt_boxes, gt_labels):
+        """Bitta rasmning bashoratlari va GT larini qo'shadi.
+
+        pred_boxes: [N,4], pred_scores: [N], pred_labels: [N]
+        gt_boxes: [M,4], gt_labels: [M]   (box = [x1, y1, x2, y2])
+        """
         img = self.n_img
         self.n_img += 1
         for b, l in zip(np.asarray(gt_boxes).reshape(-1, 4), gt_labels):
@@ -95,6 +100,10 @@ class MeanAveragePrecision:
         return float(sampled.mean())
 
     def compute(self):
+        """Yig'ilgan barcha rasmlar bo'yicha natija lug'atini qaytaradi.
+
+        'mAP@0.50' va 'mAP@0.75' kalitlari faqat shu threshold'lar iou_thresholds ichida bo'lsa qo'shiladi.
+        """
         labels = sorted({k[1] for k in self.gts})
         table = np.full((len(self.iou_thresholds), len(labels)), np.nan)
         for t, thr in enumerate(self.iou_thresholds):
