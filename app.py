@@ -27,6 +27,7 @@ st.set_page_config(page_title="CodingMasters 19: timm demo", page_icon="🌾", l
 # ------------------------------------------------------------------ modellar
 @st.cache_resource  # model faqat bir marta yuklanadi, keyingi so'rovlarda xotiradan olinadi
 def load_cls():
+    """Classification modeli va meta (classlar, img_size, mean/std) ni weights/ dan yuklaydi."""
     meta = json.load(open(W / "cls_meta.json"))
     model = timm.create_model(meta["model"], pretrained=False, num_classes=len(meta["classes"]))
     return load_fp16(model, W / "cls_model.pt").eval(), meta
@@ -34,12 +35,14 @@ def load_cls():
 
 @st.cache_resource
 def load_seg():
+    """Segmentation modeli (UNet + timm encoder) va meta ni weights/ dan yuklaydi."""
     meta = json.load(open(W / "seg_meta.json"))
     model = smp.Unet(encoder_name=meta["encoder"], encoder_weights=None, classes=2)
     return load_fp16(model, W / "seg_model.pt").eval(), meta
 
 
 def to_tensor(img, size, mean, std):
+    """PIL rasm -> [1, 3, size, size] tensor (resize + normalize, train paytidagi mean/std bilan)."""
     return T.Compose([T.Resize((size, size)), T.ToTensor(), T.Normalize(mean, std)])(img)[None]
 
 
@@ -60,6 +63,7 @@ def predict_seg(model, meta, img, alpha=0.5):
 
 
 def show_cls_result(col, img, prob, classes, true_name=None):
+    """Rasm va top-3 bashoratni ustunga chiqaradi; true_name berilsa, haqiqiy javob bilan solishtiradi."""
     top = prob.argsort(descending=True)[:3]
     pred_name = classes[top[0]]
     col.image(img, width="stretch")
