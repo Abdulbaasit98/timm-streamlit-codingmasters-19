@@ -53,6 +53,12 @@ def build_transforms(cfg, img_size):
 
 
 def run_epoch(model, dl, loss_fn, device, opt=None, sched=None, scaler=None):
+    """Bitta epoch: `opt` berilsa train rejimi (backward + AMP + har qadamda lr scheduler),
+    aks holda faqat baholash (gradientsiz).
+
+    Qaytaradi: (o'rtacha loss, accuracy, haqiqiy label'lar tensori, bashorat tensori).
+    Label va bashoratlar CPU'da qaytadi - confusion matrix / F1 hisoblash uchun.
+    """
     train = opt is not None
     model.train(train)
     tot, correct, n = 0.0, 0, 0
@@ -78,6 +84,12 @@ def run_epoch(model, dl, loss_fn, device, opt=None, sched=None, scaler=None):
 
 
 def confusion_and_f1(y, p, n_cls):
+    """Confusion matrix va har class uchun F1.
+
+    cm[i][j] - haqiqiy class i bo'lib, j deb bashorat qilingan rasmlar soni.
+    F1 = 2TP / (2TP + FP + FN); rasm bo'lmagan class uchun 0 (nolga bo'lishdan himoya).
+    Qaytaradi: (cm ro'yxat ko'rinishida, [f1_class0, f1_class1, ...]).
+    """
     cm = torch.zeros(n_cls, n_cls, dtype=torch.long)
     for t, q in zip(y, p):
         cm[t, q] += 1
@@ -91,6 +103,8 @@ def confusion_and_f1(y, p, n_cls):
 
 
 def plot_confusion(cm, classes, path, title):
+    """Confusion matrix'ni har katakda son yozilgan heatmap sifatida `path` ga PNG qilib saqlaydi.
+    Qatorlar - haqiqiy class, ustunlar - bashorat."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
