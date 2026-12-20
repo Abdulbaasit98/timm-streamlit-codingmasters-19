@@ -28,6 +28,12 @@ MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
 
 class SegDataset(Dataset):
+    """(rasm, maska) juftliklaridan segmentation dataset.
+
+    Maska kulrang (L) rejimda o'qiladi va binarlashtiriladi: >127 -> 1 (suv), qolgani -> 0 (fon).
+    Qaytaradi: (image tensor [3,H,W], mask tensor [H,W], dtype long).
+    """
+
     def __init__(self, pairs, transform):
         self.pairs, self.transform = pairs, transform
 
@@ -45,6 +51,10 @@ class SegDataset(Dataset):
 
 
 def get_transforms(size, train):
+    """Albumentations pipeline: Resize(size) + (train bo'lsa) flip/yorqinlik/affine + ImageNet Normalize.
+
+    Augmentatsiyalar rasm va maskaga bir xil qo'llanadi (albumentations buni o'zi kuzatadi).
+    """
     tfs = [A.Resize(size, size)]
     if train:
         tfs += [A.HorizontalFlip(p=0.5), A.RandomBrightnessContrast(p=0.3),
@@ -62,6 +72,7 @@ class SegMetrics:
         self.n_cls = n_cls
 
     def update(self, logits, gt):
+        """Bitta batch qo'shish: logits [B,C,H,W], gt [B,H,W] (class indekslari)."""
         pred = logits.argmax(1)
         self.correct += (pred == gt).sum().item()
         self.total += gt.numel()
@@ -71,11 +82,17 @@ class SegMetrics:
             self.union[c] += (p | g).sum().item()
 
     def result(self):
+        """{'pa': piksel aniqligi, 'miou': class'lar bo'yicha o'rtacha IoU, 'iou': har class IoU} qaytaradi."""
         iou = [i / u if u else float("nan") for i, u in zip(self.inter, self.union)]
         return {"pa": self.correct / max(self.total, 1), "miou": float(np.nanmean(iou)), "iou": iou}
 
 
 def run_epoch(model, dl, loss_fns, device, opt=None, sched=None, scaler=None):
+    """Bitta epoch: `opt` berilsa train, aks holda faqat baholash (gradient hisoblanmaydi).
+
+    loss_fns ro'yxatidagi loss'lar yig'indisi ishlatiladi (CE + Dice). Train rejimida
+    `sched` va `scaler` ham berilishi kerak. Qaytaradi: SegMetrics.result() + {'loss': o'rtacha loss}.
+    """
     train = opt is not None
     model.train(train)
     m, tot, n = SegMetrics(), 0.0, 0
@@ -100,6 +117,7 @@ def run_epoch(model, dl, loss_fns, device, opt=None, sched=None, scaler=None):
 
 
 def save_examples(model, ds, device, path, n=5):
+    """`ds`dan birinchi n ta rasm uchun (Input, GT, Predicted + IoU) panelini `path`ga saqlaydi."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
