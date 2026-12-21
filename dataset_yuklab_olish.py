@@ -3,6 +3,11 @@ import shutil
 
 
 class DatasetYuklabOlish:
+    """Kaggle CLI orqali datasetlarni `save_dir/<nom>` papkasiga yuklab, zip'dan chiqaradi.
+
+    Kaggle kaliti (~/.kaggle/kaggle.json) oldindan sozlangan bo'lishi kerak.
+    """
+
     def __init__(self, save_dir):
         self.save_dir = save_dir
         self.available_datasets = {
@@ -31,6 +36,12 @@ class DatasetYuklabOlish:
         }
 
     def yuklab_olish(self, dataset_name):
+        """`dataset_name` datasetini yuklaydi; papka allaqachon bo'lsa, qayta yuklamaydi.
+
+        Yuklash muvaffaqiyatsiz bo'lsa (masalan, Kaggle kaliti yo'q), RuntimeError
+        ko'tariladi va bo'sh papka o'chiriladi - aks holda keyingi ishga tushirishda
+        bo'sh papka "allaqachon mavjud" deb hisoblanib qolardi.
+        """
         assert dataset_name in self.available_datasets, (
             f"Dataset nomi xato! Quyidagilardan birini kiriting:\n{list(self.available_datasets.keys())}"
         )
@@ -48,7 +59,13 @@ class DatasetYuklabOlish:
         archive_dir = os.path.join(self.save_dir, url.split("/")[-1])
         os.makedirs(archive_dir, exist_ok=True)
 
-        os.system(f"{url} -p {archive_dir}")
+        exit_code = os.system(f"{url} -p {archive_dir}")
+        if exit_code != 0:
+            shutil.rmtree(archive_dir, ignore_errors=True)
+            raise RuntimeError(
+                f"{dataset_name} yuklab olinmadi (kaggle buyrug'i kodi: {exit_code}). "
+                "Kaggle kaliti (~/.kaggle/kaggle.json) va internetni tekshiring."
+            )
 
         zip_path = os.path.join(archive_dir, f"{url.split('/')[-1]}.zip")
         if os.path.exists(zip_path):
