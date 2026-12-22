@@ -18,3 +18,5 @@ jobs:
         run: pip install numpy pycocotools
       - name: mAP class'ni pycocotools bilan solishtirish
         run: python tests/test_map_vs_pycocotools.py
+      - name: box_iou va oddiy mAP misollari
+        run: python tests/test_box_iou.py
