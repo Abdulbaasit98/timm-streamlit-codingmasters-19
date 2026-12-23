@@ -26,6 +26,7 @@ Nazariy tushuntirishlar (transfer learning, timm, Streamlit, Faster R-CNN / YOLO
 | `app.py` | Streamlit demo (2 ta tab) |
 | `map_metric.py` | mAP class: IoU, TP/FP, 101 nuqtali AP, mAP@0.5 va mAP@[.5:.95] |
 | `tests/test_map_vs_pycocotools.py` | mAP class'ni rasmiy pycocotools bilan solishtirish |
+| `tests/test_box_iou.py` | `box_iou` va oddiy mAP holatlari uchun qo'lda hisoblangan testlar (faqat numpy) |
 | `weights/` | Streamlit uchun o'qitilgan og'irliklar (fp16) va meta ma'lumot |
 | `19_1_classification_segmentation.ipynb` | 1-vazifa: Colab'da train (GPU) |
 | `19_2_streamlit_demo.ipynb` | 2-vazifa: ilova kodi, deploy qadamlari |
@@ -58,7 +59,7 @@ m = MeanAveragePrecision()                 # IoU 0.50:0.95
 m.update(pred_boxes, pred_scores, pred_labels, gt_boxes, gt_labels)   # har rasm uchun, box = [x1,y1,x2,y2]
 print(m.compute())                         # {'mAP@[.5:.95]': ..., 'mAP@0.50': ..., 'mAP@0.75': ..., 'AP_per_class@0.50': {...}}
 ```
-Tekshiruv: `python tests/test_map_vs_pycocotools.py` (GitHub Actions har push'da avtomatik ishga tushiradi). 5 ta tasodifiy to'plamda natija pycocotools bilan bir xil (farq < 1e-6).
+Tekshiruv: `python tests/test_map_vs_pycocotools.py` va `python tests/test_box_iou.py` (GitHub Actions ikkalasini har push'da avtomatik ishga tushiradi). 5 ta tasodifiy to'plamda natija pycocotools bilan bir xil (farq < 1e-6).
 
 ## Natijalar
 
