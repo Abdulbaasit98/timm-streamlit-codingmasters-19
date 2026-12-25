@@ -37,7 +37,24 @@ def test_map_simple_cases():
     assert np.isclose(m.compute()["mAP@0.50"], 0.0)
 
 
+def test_map_duplicate_and_unknown_class():
+    gt = [[0, 0, 10, 10], [20, 20, 30, 30]]
+    # bitta GT ga ikki marta tushgan bashorat: ikkinchisi FP bo'ladi.
+    # TP/FP = [1, 0, 1] -> recall = [0.5, 0.5, 1], precision envelope = [1, 2/3, 2/3]
+    # 101 nuqta: recall 0..0.50 (51 ta) da 1, 0.51..1.00 (50 ta) da 2/3
+    m = MeanAveragePrecision(iou_thresholds=[0.5])
+    m.update([[0, 0, 10, 10], [0, 0, 10, 10], [20, 20, 30, 30]], [0.9, 0.8, 0.7], [0, 0, 0], gt, [0, 0])
+    assert np.isclose(m.compute()["mAP@0.50"], (51 + 50 * 2 / 3) / 101)
+    # GT da yo'q class (1) bashorati o'rtachaga kirmaydi
+    m = MeanAveragePrecision(iou_thresholds=[0.5])
+    m.update([[0, 0, 10, 10], [40, 40, 50, 50]], [0.9, 0.95], [0, 1], gt[:1], [0])
+    out = m.compute()
+    assert np.isclose(out["mAP@0.50"], 1.0)
+    assert list(out["AP_per_class@0.50"]) == [0]
+
+
 if __name__ == "__main__":
     test_box_iou()
     test_map_simple_cases()
+    test_map_duplicate_and_unknown_class()
     print("OK: box_iou va oddiy mAP misollari to'g'ri")
