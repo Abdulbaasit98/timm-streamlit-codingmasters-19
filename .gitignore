@@ -5,3 +5,7 @@ datasetlar/
 outputs/
 kaggle.json
 .env
+.venv/
+venv/
+.streamlit/secrets.toml
+.DS_Store
