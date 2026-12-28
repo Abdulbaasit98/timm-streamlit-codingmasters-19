@@ -53,8 +53,29 @@ def test_map_duplicate_and_unknown_class():
     assert list(out["AP_per_class@0.50"]) == [0]
 
 
+def test_map_max_dets_and_iou_range():
+    gt = [[0, 0, 10, 10]]
+    # max_dets=1: har rasm/class uchun faqat eng yuqori score'li bashorat qoladi.
+    # Bu yerda u noto'g'ri joyda, to'g'risi (past score) tashlanadi -> AP = 0.
+    # (Kesilmaganda TP/FP = [0, 1] -> AP 0.5 bo'lardi.)
+    m = MeanAveragePrecision(iou_thresholds=[0.5], max_dets=1)
+    m.update([[50, 50, 60, 60], [0, 0, 10, 10]], [0.9, 0.5], [0, 0], gt, [0])
+    assert np.isclose(m.compute()["mAP@0.50"], 0.0)
+    m = MeanAveragePrecision(iou_thresholds=[0.5], max_dets=2)
+    m.update([[50, 50, 60, 60], [0, 0, 10, 10]], [0.9, 0.5], [0, 0], gt, [0])
+    assert np.isclose(m.compute()["mAP@0.50"], 0.5)
+    # IoU = 82/100 = 0.82: threshold 0.50..0.80 (7 ta) da TP, 0.85..0.95 (3 ta) da FP
+    # -> mAP@[.5:.95] = 7/10, mAP@0.75 = 1
+    m = MeanAveragePrecision()
+    m.update([[0, 0, 10, 8.2]], [0.9], [0], gt, [0])
+    out = m.compute()
+    assert np.isclose(out["mAP@[.5:.95]"], 0.7)
+    assert np.isclose(out["mAP@0.75"], 1.0)
+
+
 if __name__ == "__main__":
     test_box_iou()
     test_map_simple_cases()
     test_map_duplicate_and_unknown_class()
+    test_map_max_dets_and_iou_range()
     print("OK: box_iou va oddiy mAP misollari to'g'ri")
