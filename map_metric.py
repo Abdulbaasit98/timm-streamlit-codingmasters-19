@@ -70,6 +70,11 @@ class MeanAveragePrecision:
                 self.preds.append((img, l, s, b))
 
     def _ap_one_class(self, label, thr):
+        """Bitta class uchun bitta IoU threshold'da AP ni hisoblaydi (yuqoridagi 2-5 qadamlar).
+
+        label: class raqami, thr: IoU threshold (masalan 0.5).
+        Qaytaradi: AP (0..1 oralig'ida float) yoki None - agar bu class GT'da umuman bo'lmasa.
+        """
         gts = {k[0]: np.array(v) for k, v in self.gts.items() if k[1] == label}
         n_gt = sum(len(v) for v in gts.values())
         if n_gt == 0:
