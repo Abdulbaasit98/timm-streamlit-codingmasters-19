@@ -73,9 +73,25 @@ def test_map_max_dets_and_iou_range():
     assert np.isclose(out["mAP@0.75"], 1.0)
 
 
+def test_map_multi_image_and_class_average():
+    # 0-rasm: class 0 GT va uning ustidagi to'g'ri bashorat (score 0.8).
+    # 1-rasm: class 0 GT yo'q, lekin class 0 bashorati bor (score 0.9) -> FP;
+    #         class 1 GT va uning ustidagi to'g'ri bashorat.
+    # class 0: score bo'yicha TP/FP = [0, 1] -> recall = [0, 1], precision envelope = [0.5, 0.5] -> AP 0.5
+    # class 1: AP 1 -> mAP = (0.5 + 1) / 2 = 0.75
+    m = MeanAveragePrecision(iou_thresholds=[0.5])
+    m.update([[0, 0, 10, 10]], [0.8], [0], [[0, 0, 10, 10]], [0])
+    m.update([[0, 0, 10, 10], [20, 20, 30, 30]], [0.9, 0.7], [0, 1], [[20, 20, 30, 30]], [1])
+    out = m.compute()
+    assert np.isclose(out["AP_per_class@0.50"][0], 0.5)
+    assert np.isclose(out["AP_per_class@0.50"][1], 1.0)
+    assert np.isclose(out["mAP@0.50"], 0.75)
+
+
 if __name__ == "__main__":
     test_box_iou()
     test_map_simple_cases()
     test_map_duplicate_and_unknown_class()
     test_map_max_dets_and_iou_range()
+    test_map_multi_image_and_class_average()
     print("OK: box_iou va oddiy mAP misollari to'g'ri")
