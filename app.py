@@ -28,7 +28,7 @@ st.set_page_config(page_title="CodingMasters 19: timm demo", page_icon="🌾", l
 @st.cache_resource  # model faqat bir marta yuklanadi, keyingi so'rovlarda xotiradan olinadi
 def load_cls():
     """Classification modeli va meta (classlar, img_size, mean/std) ni weights/ dan yuklaydi."""
-    meta = json.load(open(W / "cls_meta.json"))
+    meta = json.loads((W / "cls_meta.json").read_text(encoding="utf-8"))
     model = timm.create_model(meta["model"], pretrained=False, num_classes=len(meta["classes"]))
     return load_fp16(model, W / "cls_model.pt").eval(), meta
 
@@ -36,7 +36,7 @@ def load_cls():
 @st.cache_resource
 def load_seg():
     """Segmentation modeli (UNet + timm encoder) va meta ni weights/ dan yuklaydi."""
-    meta = json.load(open(W / "seg_meta.json"))
+    meta = json.loads((W / "seg_meta.json").read_text(encoding="utf-8"))
     model = smp.Unet(encoder_name=meta["encoder"], encoder_weights=None, classes=2)
     return load_fp16(model, W / "seg_model.pt").eval(), meta
 
