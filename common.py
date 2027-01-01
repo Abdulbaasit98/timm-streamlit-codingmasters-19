@@ -121,7 +121,7 @@ def plot_curves(hist, keys, path, title):
 def save_fp16(model, path):
     """Og'irliklarni float16 da saqlaymiz: fayl 2 barobar kichik bo'ladi (GitHub va Streamlit uchun qulay).
     Yuklashda yana float32 ga qaytaramiz, aniqlikka deyarli ta'sir qilmaydi."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)  # "model.pt" kabi papkasiz yo'l ham ishlaydi
     sd = {k: (v.half() if v.is_floating_point() else v) for k, v in model.state_dict().items()}
     torch.save(sd, path)
 
